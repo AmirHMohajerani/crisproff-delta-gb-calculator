@@ -1,16 +1,38 @@
-# crisproff-delta-gb-calculator
+# Allele-specific ΔG_B calculator (CRISPRoff energy model)
 
-Thermodynamic calculator for CRISPRoff gRNA:DNA binding energy (\Delta G_B) and allele-specific discrimination (\Delta\Delta G_B).
+Tools for comparing the **same** guide RNA against a mutant and a wild-type DNA target using the CRISPRoff
+binding free energy ΔG_B (Alkan et al. 2018, *Genome Biol* 19:177):
 
-## Model sources
-- Sugimoto et al. 1995 — RNA:DNA nearest-neighbour parameters
-- Watkins & SantaLucia 2011 — RNA:DNA mismatch parameters
-- SantaLucia 1998 — DNA:DNA nearest-neighbour parameters
-- Alkan et al. 2018 — Cas9 positional weights
+    ΔG_B = δ_PAM × (ΔG_H − ΔG_U − ΔG_O)        CRISPRoff score = −ΔG_B
 
-## Files
-- `crisproff_calculator.py` — Python implementation
-- `crisproff_calculator_FIXED_FINAL_v8.xlsx` — Excel implementation
+| File | What it is |
+|---|---|
+| `CRISPRoff_AlleleSpecific_Calculator_v5.xlsx` | Spreadsheet calculator (no coding). Start at the **How to Use** sheet. Handles isolated mismatches at positions 2–19. |
+| `allele_specific_dGB_calculator.py` | Python version. Calls the **unmodified** official CRISPRoff code, so it also covers adjacent mismatches and mismatches at guide ends, and computes ΔG_U with ViennaRNA. |
 
-## Use
-This tool compares gRNA binding against mutant and wild-type alleles to support allele-specific CRISPRoff design.
+## Python setup
+
+```bash
+git clone https://github.com/RTH-tools/crisproff.git
+pip install ViennaRNA biopython
+export CRISPROFF_REPO_PATH=/path/to/crisproff     # Windows PowerShell: $env:CRISPROFF_REPO_PATH="C:\path\to\crisproff"
+python allele_specific_dGB_calculator.py
+```
+
+```python
+from allele_specific_dGB_calculator import compare_alleles
+r = compare_alleles(guide20, mutant20, wt20, pam="TGG")
+```
+
+## Scope and caveats
+
+- 20-nt guides; the target is the non-template strand (identical to the guide where they match).
+- The official CRISPRoff severity bins were calibrated on nuclease off-target data. Applying them to dCas9/CRISPRoff
+  outcomes or to allele discrimination is an extrapolation and is not experimentally validated.
+- The mutant:WT ratio is a directional indicator only, not a literal fold-change.
+- The `__main__` block of the script holds example guides from a specific project; replace them with your own.
+
+## Citation
+
+Please cite Alkan et al. 2018 (energy model) and the works listed on the workbook's **References** sheet.
+Add your own citation / DOI for this repository here.
